@@ -2,9 +2,6 @@
 
 Tienda de repuestos para autos en Wilde, Avellaneda.
 
-**Web:** https://contino232-oss.github.io/Autonexus2-/#/
-**Repo:** https://github.com/contino232-oss/Autonexus2
-
 ## Accesos para probar
 
 ### ADMIN

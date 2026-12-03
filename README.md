@@ -1,47 +1,49 @@
-# AUTONEXUS - Repuestos Automotores
-**Jonathan Contino**
+# AUTONEXUS2 - Jonathan Contino
 
-## Links
-- Repo: https://github.com/contino232-oss/Autonexus2
-- Web: https://contino232-oss.github.io/Autonexus2-/#/login
+Tienda de repuestos para autos en Wilde, Avellaneda.
 
-## Admin para corregir
-- Email: `admin@autonexus.com`
-- Clave: `admin123`
+**Web:** https://contino232-oss.github.io/Autonexus2-/#/
+**Repo:** https://github.com/contino232-oss/Autonexus2
 
-## Cliente
-Registrarse desde Login, queda como `cliente` automáticamente.
+## Accesos para probar
 
-## Cupones
-- `BIENVENIDO10` - 10% OFF
+### ADMIN
+- **Email:** admin@autonexus.com
+- **Clave:** admin123
+
+El admin puede entrar a Gestión, agregar / eliminar productos y crear / eliminar cupones.
+
+### CLIENTE
+Registrarse desde Login, queda como cliente automáticamente.
+El cliente puede buscar, filtrar por categoría, agregar al carrito y aplicar cupones.
+
+## Cupones activos
+
+- `DESCUENTO10` - 10% OFF
 - `AUTONEXUS20` - 20% OFF
+- `ENVIOGRATIS` - 5% OFF
 
-## Qué hace
-- Inicio: ofertas
-- Productos: listado + buscador + carrito
-- Carrito: aplicar cupón y ver total con descuento
-- Equipo
-- Gestión Productos (solo Admin): crear, editar, eliminar
-- Gestión Cupones (solo Admin): crear, eliminar
+Para probar: agregar un producto al carrito, poner el código en el campo de cupón y tocar Aplicar Cupón. El total con descuento se muestra en verde.
 
-## Firebase - Emulado
+## Funcionalidades
 
-Firebase lo emulé con localStorage porque GitHub Pages es estático y no tiene backend. La app usa las mismas funciones que Firestore, así que para pasar a Firestore real solo cambio un archivo. Lo hice así para que la demo no dependa de internet ni de la consola y ande siempre.
+- Home con buscador y filtro por categoría
+- Carrito con cantidades y total
+- Login / Registro con roles (admin / cliente)
+- Gestión de productos solo para admin
+- Gestión de cupones solo para admin
+- Modo oscuro (Luces ON / OFF)
+- Clima según ubicación
+- Sección Nosotros y Contacto
+- Footer con medios de pago y redes
 
-Es un Adapter, misma interfaz que Firestore.
+## Nota sobre Firebase
 
-Archivo: `src/firebase/firebase.js`
-- `getProductos`, `guardarProductos`
-- `getCupones`, `guardarCupones`
-- `getEquipo`
+Firebase lo emulé con localStorage porque GitHub Pages es estático y no tiene backend. La app usa las mismas funciones que Firestore, así que para pasar a Firestore real solo cambio un archivo. Lo hice así para que la demo no dependa de internet ni de la consola y ande siempre. Es un Adapter, misma interfaz que Firestore.
 
-## Archivos
-- `src/firebase/firebase.js` - Emulación Firebase
-- `src/context/AuthContext.jsx` - Login y roles
-- `src/context/StoreContext.jsx` - Productos, Cupones, Carrito
-- `src/App.jsx` - Toda la app
+## Tecnologías
 
-## Correr en local
-```bash
-npm install
-npm run dev
+- React + Vite
+- React Router (HashRouter)
+- CSS puro
+- localStorage como persistencia

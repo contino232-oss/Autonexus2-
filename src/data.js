@@ -101,7 +101,7 @@ export const piezasData = [
     "categoria": "electronica",
     "precio": 35000,
     "stock": 29,
-    "imagen": "https://mccars.com.ar/media/banco_imagenes/TOM-151408.jpg",
+    "imagen": "https://www.mccars.com.ar/tienda/producto/bobina-de-encendido-renault-clio-2-12-16v-d4f-MLA697970631/",
     "compatibilidad": [
       { "marca": "Renault", "modelo": "Clio Mío", "anio": "2015", "motor": "1.2", "motivo": "Chispa constante." },
       { "marca": "Renault", "modelo": "Kangoo", "anio": "2016", "motor": "1.6", "motivo": "Alta performance." }

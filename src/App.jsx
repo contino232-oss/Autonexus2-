@@ -56,9 +56,13 @@ function Carrito() {
   const aplicar = () => { const r = aplicarCupon(codigo); setMensaje(r.ok ? `Cupón ${r.cupon.codigo} aplicado: ${r.cupon.descuento}% OFF` : r.error); };
   return <div style={{ padding: 20 }}><h2>Carrito</h2>
     {carrito.map((p, i) => <div key={i} style={{ ...card, display: "flex", justifyContent: "space-between", marginBottom: 10 }}><span>{p.nombre} - ${p.precio}</span><button onClick={() => quitarDelCarrito(i)}>X</button></div>)}
-    {carrito.length === 0 && <p>Carrito vacío</p>}
-    <div style={{ display: "flex", gap: 10, marginTop: 15 }}><input style={input} placeholder="Cupón Ej: BIENVENIDO10" value={codigo} onChange={e => setCodigo(e.target.value)} /><button style={btn} onClick={aplicar}>Aplicar Cupón</button></div>
-    {mensaje && <p><b>{mensaje}</b></p>}
+    {carrito.length === 0 && <p>Carrito vacío - agregá un producto primero</p>}
+    <div style={{ ...card, marginTop: 15 }}>
+      <h3>¿Tenés cupón?</h3>
+      <div style={{ display: "flex", gap: 10 }}><input style={input} placeholder="Cupón Ej: BIENVENIDO10" value={codigo} onChange={e => setCodigo(e.target.value)} /><button style={btn} onClick={aplicar}>Aplicar Cupón</button></div>
+      {mensaje && <p><b>{mensaje}</b></p>}
+      <p>Probá: BIENVENIDO10 o AUTONEXUS20</p>
+    </div>
     <h3>Total: ${total}</h3>{cuponAplicado && <h3 style={{ color: "green" }}>Total con cupón {cuponAplicado.codigo}: ${totalFinal.toFixed(0)}</h3>}
     <button style={btn} onClick={() => { alert("Compra simulada con éxito"); vaciarCarrito(); }}>Finalizar Compra</button>
   </div>;
@@ -101,4 +105,4 @@ function GestionCupones() {
 
 export default function App() {
   return <AuthProvider><StoreProvider><HashRouter><Navbar /><Routes><Route path="/" element={<Inicio />} /><Route path="/productos" element={<Productos />} /><Route path="/equipo" element={<Equipo />} /><Route path="/carrito" element={<Carrito />} /><Route path="/login" element={<Login />} /><Route path="/gestion" element={<GestionProductos />} /><Route path="/cupones" element={<GestionCupones />} /></Routes></HashRouter></StoreProvider></AuthProvider>;
-}
+    }

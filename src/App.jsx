@@ -1,380 +1,104 @@
-import { HashRouter, Routes, Route, Link, useNavigate, useLocation, Navigate } from 'react-router-dom'
-import { useCart } from './context/CartContext.jsx'
-import { useAuth } from './context/AuthContext.jsx'
-import { piezasData } from './data.js'
-import { useState, useEffect } from 'react'
-import './App.css'
+import { useState } from "react";
+import { HashRouter, Routes, Route, Link, useNavigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { StoreProvider, useStore } from "./context/StoreContext";
+import { getEquipo } from "./firebase/firebase";
+
+const btn = { padding: "10px 15px", border: "none", borderRadius: 8, background: "#111", color: "#fff", cursor: "pointer" };
+const input = { padding: 10, borderRadius: 8, border: "1px solid #ccc", width: "100%", marginBottom: 10 };
+const card = { border: "1px solid #ddd", borderRadius: 12, padding: 15, background: "#fff" };
 
 function Navbar() {
-  const { cartCount } = useCart()
-  const { user, logout } = useAuth()
-  const [clima, setClima] = useState('Cargando clima...')
-  const [dark, setDark] = useState(false)
-  const location = useLocation()
-
-  useEffect(() => {
-    document.body.classList.toggle('dark', dark)
-  }, [dark])
-
-  useEffect(() => {
-    const fetchClima = async (lat, lon) => {
-      try {
-        const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`)
-        const geoData = await geoRes.json()
-        const ciudad = geoData.city || geoData.locality || 'Wilde'
-        const climaRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`)
-        const climaData = await climaRes.json()
-        const temp = Math.round(climaData.current.temperature_2m)
-        setClima(`${ciudad} | ${temp}°C`)
-      } catch {
-        setClima('Wilde | 22°C')
-      }
-    }
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => fetchClima(pos.coords.latitude, pos.coords.longitude),
-        () => fetchClima(-34.7033, -58.3221)
-      )
-    } else {
-      fetchClima(-34.7033, -58.3221)
-    }
-  }, [])
-
+  const { user, logout } = useAuth();
+  const { carrito } = useStore();
   return (
-    <nav className="navbar">
-      <Link to="/" className="logo">AUTONEXUS2</Link>
-      <div className="weather-box">{clima} ☀️</div>
-      <ul>
-        <li>
-          <Link to="/" className={`testigo ${location.pathname === '/' ? 'active' : ''}`}>
-            <span className="luz"></span> 🟠 Check Engine
-          </Link>
-        </li>
-        <li>
-          <Link to="/nosotros" className={`testigo ${location.pathname === '/nosotros' ? 'active' : ''}`}>
-            <span className="luz"></span> 👥 Nosotros
-          </Link>
-        </li>
-        <li>
-          <Link to="/contacto" className={`testigo ${location.pathname === '/contacto' ? 'active' : ''}`}>
-            <span className="luz"></span> 🛟 Airbag
-          </Link>
-        </li>
-        {user?.rol === 'admin' && (
-          <li>
-            <Link to="/admin" className={`testigo ${location.pathname === '/admin' ? 'active' : ''}`}>
-              <span className="luz"></span> ⚙️ Gestión
-            </Link>
-          </li>
-        )}
-        <li>
-          <Link to="/login" className={`testigo ${location.pathname === '/login' ? 'active' : ''}`}>
-            <span className="luz"></span> 🔑 {user ? user.nombre : 'Llave'}
-          </Link>
-        </li>
-        <li>
-          <Link to="/carrito" className={`testigo ${location.pathname === '/carrito' ? 'active' : ''}`}>
-            <span className="luz"></span> ⛽ Nafta <span id="cart-counter">{cartCount}</span>
-          </Link>
-        </li>
-        <li>
-          <button className="btn-luces" onClick={() => setDark(!dark)}>
-            {dark ? '🔆 Luces ON' : '🔦 Luces OFF'}
-          </button>
-        </li>
-      </ul>
+    <nav style={{ display: "flex", gap: 15, padding: 15, background: "#111", color: "#fff", flexWrap: "wrap", alignItems: "center" }}>
+      <Link to="/" style={{ color: "#fff", fontWeight: "bold", textDecoration: "none" }}>AUTONEXUS</Link>
+      <Link to="/" style={{ color: "#fff" }}>Inicio</Link>
+      <Link to="/productos" style={{ color: "#fff" }}>Productos</Link>
+      <Link to="/equipo" style={{ color: "#fff" }}>Equipo</Link>
+      <Link to="/carrito" style={{ color: "#fff" }}>Carrito ({carrito.length})</Link>
+      {user?.rol === "admin" && <><Link to="/gestion" style={{ color: "yellow" }}>Gestión Productos</Link><Link to="/cupones" style={{ color: "yellow" }}>Gestión Cupones</Link></>}
+      <span style={{ marginLeft: "auto" }}>{user ? `${user.email} (${user.rol})` : "Sin sesión"}</span>
+      {user ? <button onClick={logout} style={btn}>Salir</button> : <Link to="/login" style={{ color: "#fff" }}>Login</Link>}
     </nav>
-  )
+  );
 }
 
-function Footer() {
-  return (
-    <footer className="footer">
-      <div className="footer-content">
-        <div>
-          <h4>AUTONEXUS2</h4>
-          <p style={{ fontSize: '13px', color: '#aaa' }}>Repuestos originales y alternativos. Más de 10 años en Wilde, Avellaneda.</p>
-          <div className="medios-pago" style={{ marginTop: '12px' }}>
-            <img src="https://logotipoz.com/wp-content/uploads/2021/10/logo-visa.png" alt="visa" />
-            <img src="https://logotipoz.com/wp-content/uploads/2021/10/logo-mastercard.png" alt="master" />
-          </div>
-        </div>
-        <div>
-          <h4>CONTACTO</h4>
-          <p style={{ fontSize: '13px' }}>📍 Av. Mitre 1234, Wilde<br />📱 11 2345-6789<br />✉️ ventas@autonexus2.com</p>
-        </div>
-        <div>
-          <h4>REDES SOCIALES</h4>
-          <div className="redes">
-            <a href="https://wa.me/5491123456789" target="_blank">💬</a>
-            <a href="https://instagram.com" target="_blank">📷</a>
-            <a href="https://facebook.com" target="_blank">📘</a>
-            <a href="mailto:ventas@autonexus2.com">✉️</a>
-          </div>
-        </div>
-      </div>
-      <div className="footer-bottom">© 2026 Autonexus2 - Todos los derechos reservados</div>
-    </footer>
-  )
+function Inicio() {
+  const { productos, agregarAlCarrito } = useStore();
+  const ofertas = productos.filter(p => p.oferta);
+  return <div style={{ padding: 20 }}><h1>Bienvenido a Autonexus</h1><p>Repuestos de confianza. Ofertas destacadas:</p><p><b>Cupones activos: BIENVENIDO10 (10%) - AUTONEXUS20 (20%)</b></p>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 15 }}>
+      {ofertas.map(p => <div key={p.id} style={card}><img src={p.imagen} style={{ width: "100%", borderRadius: 8 }} /><h3>{p.nombre}</h3><p>${p.precio} - Stock: {p.stock}</p><button style={btn} onClick={() => agregarAlCarrito(p)}>Agregar al carrito</button></div>)}
+    </div></div>;
 }
 
-function Home() {
-  const { addToCart } = useCart()
-  const [filtro, setFiltro] = useState('todos')
-  const [busqueda, setBusqueda] = useState('')
-  const categorias = ['todos', ...new Set(piezasData.map(p => p.categoria))]
-  const filtrados = piezasData.filter(p => {
-    const matchCat = filtro === 'todos' || p.categoria === filtro
-    const matchBusq = p.nombre.toLowerCase().includes(busqueda.toLowerCase())
-    return matchCat && matchBusq
-  })
-  return (
-    <main>
-      <div className="filtros">
-        <input className="input-busqueda" placeholder="Buscar repuesto... ej: Bomba de Agua" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
-        <div className="categorias">
-          {categorias.map(cat => (
-            <button key={cat} onClick={() => setFiltro(cat)} className={filtro === cat ? 'active' : ''}>{cat}</button>
-          ))}
-        </div>
-      </div>
-      <div className="product-grid">
-        {filtrados.map(p => (
-          <div key={p.id} className="pieza-card">
-            <img src={p.imagen} alt={p.nombre} />
-            <h3>{p.nombre}</h3>
-            <p className="price">${p.precio.toLocaleString('es-AR')}</p>
-            <div className="comp-box">
-              Compatible: {p.compatibilidad[0]?.marca} {p.compatibilidad[0]?.modelo} - {p.compatibilidad[0]?.motivo}
-            </div>
-            <p style={{ fontSize: '11px', color: '#888' }}>Stock: {p.stock} | {p.categoria}</p>
-            <button onClick={() => addToCart(p)}>Agregar al carrito</button>
-          </div>
-        ))}
-      </div>
-    </main>
-  )
+function Productos() {
+  const { productos, agregarAlCarrito } = useStore();
+  const [busqueda, setBusqueda] = useState("");
+  const filtrados = productos.filter(p => p.nombre.toLowerCase().includes(busqueda.toLowerCase()));
+  return <div style={{ padding: 20 }}><h2>Todos los Productos</h2><input style={input} placeholder="Buscar..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 15 }}>
+      {filtrados.map(p => <div key={p.id} style={card}><img src={p.imagen} style={{ width: "100%", borderRadius: 8 }} /><h3>{p.nombre}</h3><p>{p.categoria} - ${p.precio} - Stock: {p.stock} {p.oferta && "🔥 OFERTA"}</p><button style={btn} onClick={() => agregarAlCarrito(p)}>Agregar</button></div>)}
+    </div></div>;
+}
+
+function Equipo() {
+  const equipo = getEquipo();
+  return <div style={{ padding: 20 }}><h2>Nuestro Equipo</h2>{equipo.map(e => <div key={e.id} style={{ ...card, marginBottom: 10 }}><b>{e.nombre}</b> - {e.rol}</div>)}</div>;
 }
 
 function Carrito() {
-  const { cart, removeFromCart, cartTotal, clearCart } = useCart()
-  const navigate = useNavigate()
-  if (cart.length === 0) {
-    return (
-      <>
-        <main style={{ textAlign: 'center' }}>
-          <h2>Carrito vacío</h2>
-          <br />
-          <Link to="/" style={{ color: '#c62828', fontWeight: 'bold' }}>Volver a productos</Link>
-        </main>
-        <Footer />
-      </>
-    )
-  }
-  return (
-    <>
-      <main>
-        <div className="auth-container">
-          <h2>Tu Carrito</h2>
-          {cart.map(item => (
-            <div key={item.id} className="cart-item">
-              <div><b>{item.nombre}</b><br /><small>Cant: {item.quantity}</small></div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span className="price">${(item.precio * item.quantity).toLocaleString('es-AR')}</span>
-                <button className="btn-eliminar" onClick={() => removeFromCart(item.id)}>X</button>
-              </div>
-            </div>
-          ))}
-          <h3 style={{ marginTop: '15px' }}>Total: ${cartTotal.toLocaleString('es-AR')}</h3>
-          <button className="btn-pagar" style={{ width: '100%', padding: '12px', background: '#009ee3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', marginTop: '10px' }} onClick={() => { clearCart(); alert('¡Compra realizada!'); navigate('/') }}>PAGAR CON MERCADO PAGO</button>
-          <button className="btn-seguir" style={{ width: '100%', padding: '12px', background: '#666', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', marginTop: '10px' }} onClick={() => navigate('/')}>Seguir comprando</button>
-        </div>
-      </main>
-      <Footer />
-    </>
-  )
+  const { carrito, quitarDelCarrito, vaciarCarrito, total, totalFinal, cuponAplicado, aplicarCupon } = useStore();
+  const [codigo, setCodigo] = useState("");
+  const [mensaje, setMensaje] = useState("");
+  const aplicar = () => { const r = aplicarCupon(codigo); setMensaje(r.ok ? `Cupón ${r.cupon.codigo} aplicado: ${r.cupon.descuento}% OFF` : r.error); };
+  return <div style={{ padding: 20 }}><h2>Carrito</h2>
+    {carrito.map((p, i) => <div key={i} style={{ ...card, display: "flex", justifyContent: "space-between", marginBottom: 10 }}><span>{p.nombre} - ${p.precio}</span><button onClick={() => quitarDelCarrito(i)}>X</button></div>)}
+    {carrito.length === 0 && <p>Carrito vacío</p>}
+    <div style={{ display: "flex", gap: 10, marginTop: 15 }}><input style={input} placeholder="Cupón Ej: BIENVENIDO10" value={codigo} onChange={e => setCodigo(e.target.value)} /><button style={btn} onClick={aplicar}>Aplicar Cupón</button></div>
+    {mensaje && <p><b>{mensaje}</b></p>}
+    <h3>Total: ${total}</h3>{cuponAplicado && <h3 style={{ color: "green" }}>Total con cupón {cuponAplicado.codigo}: ${totalFinal.toFixed(0)}</h3>}
+    <button style={btn} onClick={() => { alert("Compra simulada con éxito"); vaciarCarrito(); }}>Finalizar Compra</button>
+  </div>;
 }
 
 function Login() {
-  const { login, register, user, logout } = useAuth()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [esRegistro, setEsRegistro] = useState(false)
-  const [error, setError] = useState('')
-  const navigate = useNavigate()
-
-  if (user) {
-    return (
-      <>
-        <main>
-          <div className="auth-container">
-            <h2>Hola, {user.nombre}</h2>
-            <p>{user.email} - Rol: {user.rol}</p>
-            {user.rol === 'admin' && <Link to="/admin" style={{ color: '#c62828', fontWeight: 'bold' }}>Ir a Gestión de Productos</Link>}
-            <br /><br />
-            <button onClick={() => { logout(); navigate('/') }}>Cerrar Sesión</button>
-          </div>
-        </main>
-        <Footer />
-      </>
-    )
-  }
-
-  const handleSubmit = () => {
-    setError('')
-    const res = esRegistro ? register(email, password) : login(email, password)
-    if (res.ok) navigate('/')
-    else setError(res.error)
-  }
-
-  return (
-    <>
-      <main>
-        <div className="auth-container">
-          <h2>{esRegistro ? 'Registrarse' : 'Iniciar Sesión'}</h2>
-          <p style={{ fontSize: '12px', color: '#666' }}>Admin para probar: admin@autonexus.com / admin123</p>
-          <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
-          <input type="password" placeholder="Contraseña" value={password} onChange={e => setPassword(e.target.value)} />
-          {error && <p style={{ color: 'red' }}>{error}</p>}
-          <button onClick={handleSubmit}>{esRegistro ? 'Crear cuenta' : 'Ingresar'}</button>
-          <p style={{ marginTop: '10px', cursor: 'pointer', color: '#009ee3' }} onClick={() => setEsRegistro(!esRegistro)}>
-            {esRegistro ? '¿Ya tenés cuenta? Iniciar sesión' : '¿No tenés cuenta? Registrate'}
-          </p>
-        </div>
-      </main>
-      <Footer />
-    </>
-  )
+  const { login, register } = useAuth();
+  const navigate = useNavigate();
+  const [esRegistro, setEsRegistro] = useState(false);
+  const [nombre, setNombre] = useState(""); const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
+  const enviar = (e) => { e.preventDefault(); const r = esRegistro ? register(nombre, email, pass) : login(email, pass); if (!r.ok) return alert(r.error); navigate("/"); };
+  return <div style={{ padding: 20, maxWidth: 400, margin: "auto" }}><h2>{esRegistro ? "Registrarse" : "Iniciar Sesión"}</h2><p style={{ background: "#eef", padding: 10 }}>Admin: <b>admin@autonexus.com / admin123</b></p>
+    <form onSubmit={enviar}>{esRegistro && <input style={input} placeholder="Nombre" value={nombre} onChange={e => setNombre(e.target.value)} />}<input style={input} placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} /><input style={input} type="password" placeholder="Clave" value={pass} onChange={e => setPass(e.target.value)} /><button style={btn}>{esRegistro ? "Crear cuenta" : "Entrar"}</button></form>
+    <button style={{ marginTop: 10 }} onClick={() => setEsRegistro(!esRegistro)}>{esRegistro ? "Ya tengo cuenta" : "Crear cuenta nueva"}</button></div>;
 }
 
-function RutaProtegida({ children }) {
-  const { user } = useAuth()
-  if (!user) return <Navigate to="/login" />
-  if (user.rol !== 'admin') return <Navigate to="/" />
-  return children
+function GestionProductos() {
+  const { user } = useAuth();
+  const { productos, agregarProducto, editarProducto, eliminarProducto } = useStore();
+  const [form, setForm] = useState({ nombre: "", precio: "", stock: "", categoria: "", imagen: "https://via.placeholder.com/300", oferta: false });
+  const [editando, setEditando] = useState(null);
+  if (user?.rol !== "admin") return <div style={{ padding: 20 }}><h2>Solo Admin</h2><p>Logueate con admin@autonexus.com</p></div>;
+  const guardar = (e) => { e.preventDefault(); if (!form.nombre || !form.precio) return alert("Falta nombre y precio"); const datos = { ...form, precio: Number(form.precio), stock: Number(form.stock) }; if (editando) { editarProducto(editando, datos); setEditando(null); } else agregarProducto(datos); setForm({ nombre: "", precio: "", stock: "", categoria: "", imagen: "https://via.placeholder.com/300", oferta: false }); };
+  return <div style={{ padding: 20 }}><h2>Gestión de Productos</h2>
+    <form onSubmit={guardar} style={{ ...card, marginBottom: 20 }}><input style={input} placeholder="Nombre" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} /><input style={input} type="number" placeholder="Precio" value={form.precio} onChange={e => setForm({ ...form, precio: e.target.value })} /><input style={input} type="number" placeholder="Stock" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })} /><input style={input} placeholder="Categoría" value={form.categoria} onChange={e => setForm({ ...form, categoria: e.target.value })} /><label><input type="checkbox" checked={form.oferta} onChange={e => setForm({ ...form, oferta: e.target.checked })} /> Oferta</label><br /><button style={btn}>{editando ? "Guardar cambios" : "Agregar producto"}</button></form>
+    {productos.map(p => <div key={p.id} style={{ ...card, display: "flex", justifyContent: "space-between", marginBottom: 10 }}><span>{p.nombre} - ${p.precio} - Stock {p.stock}</span><span><button onClick={() => { setForm(p); setEditando(p.id); }}>Editar</button> <button onClick={() => eliminarProducto(p.id)}>Eliminar</button></span></div>)}
+  </div>;
 }
 
-function Admin() {
-  const [productos, setProductos] = useState(piezasData)
-  const [nombre, setNombre] = useState('')
-  const [precio, setPrecio] = useState('')
-  const [stock, setStock] = useState('')
-  const [categoria, setCategoria] = useState('Motor')
-  const [cupon, setCupon] = useState('')
-  const [cupones, setCupones] = useState(['DESCUENTO10', 'ENVIOGRATIS'])
-
-  const agregarProducto = () => {
-    if (!nombre || !precio || Number(precio) <= 0) { alert('Nombre obligatorio y precio > 0'); return }
-    const nuevo = { id: Date.now(), nombre, precio: Number(precio), stock: Number(stock) || 0, categoria, imagen: 'https://via.placeholder.com/300', compatibilidad: [{ marca: 'General', modelo: 'Todos', motivo: 'Repuesto' }] }
-    setProductos([...productos, nuevo])
-    setNombre(''); setPrecio(''); setStock('')
-  }
-
-  const eliminarProducto = (id) => {
-    if (confirm('¿Eliminar este producto?')) setProductos(productos.filter(p => p.id !== id))
-  }
-
-  return (
-    <>
-      <main>
-        <div className="auth-container" style={{ maxWidth: '800px' }}>
-          <h2>⚙️ Gestión de Productos y Cupones</h2>
-
-          <h3 style={{ marginTop: '20px' }}>Agregar Producto</h3>
-          <input placeholder="Nombre del producto *" value={nombre} onChange={e => setNombre(e.target.value)} />
-          <input placeholder="Precio *" type="number" value={precio} onChange={e => setPrecio(e.target.value)} />
-          <input placeholder="Stock" type="number" value={stock} onChange={e => setStock(e.target.value)} />
-          <input placeholder="Categoría" value={categoria} onChange={e => setCategoria(e.target.value)} />
-          <button onClick={agregarProducto}>Agregar Producto</button>
-
-          <h3 style={{ marginTop: '25px' }}>Lista de Productos ({productos.length})</h3>
-          {productos.map(p => (
-            <div key={p.id} className="cart-item">
-              <div><b>{p.nombre}</b><br /><small>${p.precio} | Stock: {p.stock} | {p.categoria}</small></div>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button onClick={() => alert('Editar: próximamente con Firebase')}>Editar</button>
-                <button className="btn-eliminar" onClick={() => eliminarProducto(p.id)}>Eliminar</button>
-              </div>
-            </div>
-          ))}
-
-          <h3 style={{ marginTop: '25px' }}>Cupones</h3>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <input placeholder="Nuevo cupón ej: OFERTA20" value={cupon} onChange={e => setCupon(e.target.value)} style={{ flex: 1 }} />
-            <button onClick={() => { if (cupon) { setCupones([...cupones, cupon]); setCupon('') } }}>Crear</button>
-          </div>
-          {cupones.map(c => (
-            <div key={c} className="cart-item">
-              <b>{c}</b>
-              <button className="btn-eliminar" onClick={() => setCupones(cupones.filter(x => x !== c))}>Eliminar</button>
-            </div>
-          ))}
-        </div>
-      </main>
-      <Footer />
-    </>
-  )
+function GestionCupones() {
+  const { user } = useAuth();
+  const { cupones, agregarCupon, eliminarCupon } = useStore();
+  const [codigo, setCodigo] = useState(""); const [descuento, setDescuento] = useState("");
+  if (user?.rol !== "admin") return <div style={{ padding: 20 }}><h2>Solo Admin</h2></div>;
+  return <div style={{ padding: 20 }}><h2>Gestión de Cupones</h2>
+    <form onSubmit={(e) => { e.preventDefault(); if (!codigo || !descuento) return alert("Faltan datos"); agregarCupon({ codigo: codigo.toUpperCase(), descuento: Number(descuento) }); setCodigo(""); setDescuento(""); }} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><input style={input} placeholder="Código Ej: OFERTA15" value={codigo} onChange={e => setCodigo(e.target.value)} /><input style={input} type="number" placeholder="Descuento %" value={descuento} onChange={e => setDescuento(e.target.value)} /><button style={btn}>Crear Cupón</button></form>
+    {cupones.map(c => <div key={c.id} style={{ ...card, display: "flex", justifyContent: "space-between", marginTop: 10 }}><span><b>{c.codigo}</b> - {c.descuento}% OFF</span><button onClick={() => eliminarCupon(c.id)}>Eliminar</button></div>)}
+  </div>;
 }
 
-function Nosotros() {
-  const equipo = [
-    { nombre: 'Jonathan Contino', rol: 'Fundador / Desarrollo', desc: 'Encargado del proyecto y la tienda.' },
-    { nombre: 'Equipo Autonexus2', rol: 'Ventas y Atención', desc: 'Atención en Wilde, Avellaneda.' },
-    { nombre: 'Taller Asociado', rol: 'Mecánica', desc: 'Instalación y asesoramiento.' },
-  ]
-  return (
-    <>
-      <main>
-        <div className="auth-container" style={{ maxWidth: '800px' }}>
-          <h2>Nosotros - Equipo Autonexus2</h2>
-          <p style={{ marginTop: '10px', color: '#666' }}>Somos una tienda de repuestos en Wilde, Avellaneda. Más de 10 años ayudando a que tu auto siga andando.</p>
-          <div className="product-grid" style={{ marginTop: '20px' }}>
-            {equipo.map(m => (
-              <div key={m.nombre} className="pieza-card">
-                <h3>{m.nombre}</h3>
-                <p style={{ color: '#c62828', fontWeight: 'bold' }}>{m.rol}</p>
-                <p style={{ fontSize: '13px', color: '#666' }}>{m.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </>
-  )
+export default function App() {
+  return <AuthProvider><StoreProvider><HashRouter><Navbar /><Routes><Route path="/" element={<Inicio />} /><Route path="/productos" element={<Productos />} /><Route path="/equipo" element={<Equipo />} /><Route path="/carrito" element={<Carrito />} /><Route path="/login" element={<Login />} /><Route path="/gestion" element={<GestionProductos />} /><Route path="/cupones" element={<GestionCupones />} /></Routes></HashRouter></StoreProvider></AuthProvider>;
 }
-
-function Contacto() {
-  return (
-    <>
-      <main>
-        <div className="auth-container">
-          <h2>Contacto</h2>
-          <input placeholder="Tu nombre" />
-          <input placeholder="Tu email" />
-          <textarea placeholder="Tu mensaje..." rows="4"></textarea>
-          <button>Enviar Mensaje</button>
-        </div>
-      </main>
-      <Footer />
-    </>
-  )
-}
-
-function App() {
-  return (
-    <HashRouter>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<><Home /><Footer /></>} />
-        <Route path="/carrito" element={<Carrito />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/contacto" element={<Contacto />} />
-        <Route path="/nosotros" element={<Nosotros />} />
-        <Route path="/admin" element={<RutaProtegida><Admin /></RutaProtegida>} />
-      </Routes>
-    </HashRouter>
-  )
-}
-
-export default App

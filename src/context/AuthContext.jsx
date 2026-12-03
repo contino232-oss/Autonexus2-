@@ -1,53 +1,39 @@
-import { createContext, useContext, useState, useEffect } from 'react'
-
-const AuthContext = createContext()
+import { createContext, useContext, useState, useEffect } from "react";
+const AuthContext = createContext();
+export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('autonexus_user')
-      return saved ? JSON.parse(saved) : null
-    } catch {
-      return null
-    }
-  })
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("autonexus_user") || "null"));
 
-  useEffect(() => {
-    if (user) localStorage.setItem('autonexus_user', JSON.stringify(user))
-    else localStorage.removeItem('autonexus_user')
-  }, [user])
-
-  // LOGIN FALSO POR AHORA - después lo cambiamos por Firebase
-  // Admin para la entrega: admin@autonexus.com / admin123
   const login = (email, password) => {
-    if (email === 'admin@autonexus.com' && password === 'admin123') {
-      const adminUser = { email, rol: 'admin', nombre: 'Admin Autonexus' }
-      setUser(adminUser)
-      return { ok: true, user: adminUser }
+    // ADMIN FIJO
+    if (email === "admin@autonexus.com" && password === "admin123") {
+      const u = { email, rol: "admin", nombre: "Admin Autonexus" };
+      localStorage.setItem("autonexus_user", JSON.stringify(u));
+      setUser(u); return { ok: true };
     }
-    // Cualquier otro usuario entra como cliente
-    if (email && password.length >= 4) {
-      const cliente = { email, rol: 'cliente', nombre: email.split('@')[0] }
-      setUser(cliente)
-      return { ok: true, user: cliente }
+    // REGISTRADOS
+    const usuarios = JSON.parse(localStorage.getItem("autonexus_usuarios") || "[]");
+    const encontrado = usuarios.find(u => u.email === email && u.password === password);
+    if (encontrado) {
+      const u = { email: encontrado.email, rol: "cliente", nombre: encontrado.nombre };
+      localStorage.setItem("autonexus_user", JSON.stringify(u));
+      setUser(u); return { ok: true };
     }
-    return { ok: false, error: 'Email o contraseña incorrectos' }
+    return { ok: false, error: "Email o clave incorrectos" };
+  };
+
+  const register = (nombre, email, password) => {
+    const usuarios = JSON.parse(localStorage.getItem("autonexus_usuarios") || "[]");
+    if (usuarios.find(u => u.email === email)) return { ok: false, error: "Ese email ya existe" };
+    usuarios.push({ nombre, email, password });
+    localStorage.setItem("autonexus_usuarios", JSON.stringify(usuarios));
+    const u = { email, rol: "cliente", nombre };
+    localStorage.setItem("autonexus_user", JSON.stringify(u));
+    setUser(u); return { ok: true };
+  };
+
+  const logout = () => { localStorage.removeItem("autonexus_user"); setUser(null); };
+
+  return <AuthContext.Provider value={{ user, login, register, logout }}>{children}</AuthContext.Provider>;
   }
-
-  const register = (email, password) => {
-    if (!email || password.length < 4) return { ok: false, error: 'Completá email y clave de 4 caracteres mínimo' }
-    const nuevo = { email, rol: 'cliente', nombre: email.split('@')[0] }
-    setUser(nuevo)
-    return { ok: true, user: nuevo }
-  }
-
-  const logout = () => setUser(null)
-
-  return (
-    <AuthContext.Provider value={{ user, login, register, logout, isAdmin: user?.rol === 'admin' }}>
-      {children}
-    </AuthContext.Provider>
-  )
-}
-
-export const useAuth = () => useContext(AuthContext)

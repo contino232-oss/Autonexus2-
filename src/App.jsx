@@ -106,3 +106,6 @@ function GestionCupones() {
 export default function App() {
   return <AuthProvider><StoreProvider><HashRouter><Navbar /><Routes><Route path="/" element={<Inicio />} /><Route path="/productos" element={<Productos />} /><Route path="/equipo" element={<Equipo />} /><Route path="/carrito" element={<Carrito />} /><Route path="/login" element={<Login />} /><Route path="/gestion" element={<GestionProductos />} /><Route path="/cupones" element={<GestionCupones />} /></Routes></HashRouter></StoreProvider></AuthProvider>;
     }
+
+
+                                                                                                                                                                                                             

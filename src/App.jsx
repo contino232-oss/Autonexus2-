@@ -108,7 +108,7 @@ function Home() {
   const { addToCart } = useCart()
   const [filtro, setFiltro] = useState('todos')
   const [busqueda, setBusqueda] = useState('')
-  const categorias = ['todos',...new Set(piezasData.map(p => p.categoria))]
+  const categorias = ['todos', ...new Set(piezasData.map(p => p.categoria))]
   const filtrados = piezasData.filter(p => {
     const matchCat = filtro === 'todos' || p.categoria === filtro
     const matchBusq = p.nombre.toLowerCase().includes(busqueda.toLowerCase())
@@ -120,4 +120,112 @@ function Home() {
         <input className="input-busqueda" placeholder="Buscar repuesto... ej: Bomba de Agua" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
         <div className="categorias">
           {categorias.map(cat => (
-            <button key={cat}
+            <button key={cat} onClick={() => setFiltro(cat)} className={filtro === cat ? 'active' : ''}>{cat}</button>
+          ))}
+        </div>
+      </div>
+      <div className="product-grid">
+        {filtrados.map(p => (
+          <div key={p.id} className="pieza-card">
+            <img src={p.imagen} alt={p.nombre} />
+            <h3>{p.nombre}</h3>
+            <p className="price">${p.precio.toLocaleString('es-AR')}</p>
+            <div className="comp-box">
+              Compatible: {p.compatibilidad[0]?.marca} {p.compatibilidad[0]?.modelo} - {p.compatibilidad[0]?.motivo}
+            </div>
+            <p style={{ fontSize: '11px', color: '#888' }}>Stock: {p.stock} | {p.categoria}</p>
+            <button onClick={() => addToCart(p)}>Agregar al carrito</button>
+          </div>
+        ))}
+      </div>
+    </main>
+  )
+}
+
+function Carrito() {
+  const { cart, removeFromCart, cartTotal, clearCart } = useCart()
+  const navigate = useNavigate()
+  if (cart.length === 0) {
+    return (
+      <>
+        <main style={{ textAlign: 'center' }}>
+          <h2>Carrito vacío</h2>
+          <br />
+          <Link to="/" style={{ color: '#c62828', fontWeight: 'bold' }}>Volver a productos</Link>
+        </main>
+        <Footer />
+      </>
+    )
+  }
+  return (
+    <>
+      <main>
+        <div className="auth-container">
+          <h2>Tu Carrito</h2>
+          {cart.map(item => (
+            <div key={item.id} className="cart-item">
+              <div><b>{item.nombre}</b><br /><small>Cant: {item.quantity}</small></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="price">${(item.precio * item.quantity).toLocaleString('es-AR')}</span>
+                <button className="btn-eliminar" onClick={() => removeFromCart(item.id)}>X</button>
+              </div>
+            </div>
+          ))}
+          <h3 style={{ marginTop: '15px' }}>Total: ${cartTotal.toLocaleString('es-AR')}</h3>
+          <button className="btn-pagar" style={{ width: '100%', padding: '12px', background: '#009ee3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', marginTop: '10px' }} onClick={() => { clearCart(); alert('¡Compra realizada!'); navigate('/') }}>PAGAR CON MERCADO PAGO</button>
+          <button className="btn-seguir" style={{ width: '100%', padding: '12px', background: '#666', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', marginTop: '10px' }} onClick={() => navigate('/')}>Seguir comprando</button>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+function Login() {
+  return (
+    <>
+      <main>
+        <div className="auth-container">
+          <h2>Iniciar Sesión</h2>
+          <input placeholder="Email" />
+          <input type="password" placeholder="Contraseña" />
+          <button>Ingresar</button>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+function Contacto() {
+  return (
+    <>
+      <main>
+        <div className="auth-container">
+          <h2>Contacto</h2>
+          <input placeholder="Tu nombre" />
+          <input placeholder="Tu email" />
+          <textarea placeholder="Tu mensaje..." rows="4"></textarea>
+          <button>Enviar Mensaje</button>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+function App() {
+  return (
+    <HashRouter>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<><Home /><Footer /></>} />
+        <Route path="/carrito" element={<Carrito />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/contacto" element={<Contacto />} />
+      </Routes>
+    </HashRouter>
+  )
+}
+
+export default App

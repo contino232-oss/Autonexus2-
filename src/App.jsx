@@ -36,11 +36,7 @@ function Navbar() {
   const [clima, setClima] = useState('Cargando clima...')
   const [dark, setDark] = useState(false)
   const location = useLocation()
-
-  useEffect(() => {
-    document.body.classList.toggle('dark', dark)
-  }, [dark])
-
+  useEffect(() => { document.body.classList.toggle('dark', dark) }, [dark])
   useEffect(() => {
     const fetchClima = async (lat, lon) => {
       try {
@@ -51,62 +47,24 @@ function Navbar() {
         const climaData = await climaRes.json()
         const temp = Math.round(climaData.current.temperature_2m)
         setClima(`${ciudad} | ${temp}°C`)
-      } catch {
-        setClima('Wilde | 22°C')
-      }
+      } catch { setClima('Wilde | 22°C') }
     }
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => fetchClima(pos.coords.latitude, pos.coords.longitude),
-        () => fetchClima(-34.7033, -58.3221)
-      )
-    } else {
-      fetchClima(-34.7033, -58.3221)
-    }
+      navigator.geolocation.getCurrentPosition(pos => fetchClima(pos.coords.latitude, pos.coords.longitude), () => fetchClima(-34.7033, -58.3221))
+    } else { fetchClima(-34.7033, -58.3221) }
   }, [])
-
   return (
     <nav className="navbar">
       <Link to="/" className="logo">AUTONEXUS2</Link>
       <div className="weather-box">{clima} ☀️</div>
       <ul>
-        <li>
-          <Link to="/" className={`testigo ${location.pathname === '/' ? 'active' : ''}`}>
-            <span className="luz"></span> 🟠 Check Engine
-          </Link>
-        </li>
-        <li>
-          <Link to="/nosotros" className={`testigo ${location.pathname === '/nosotros' ? 'active' : ''}`}>
-            <span className="luz"></span> 👥 Nosotros
-          </Link>
-        </li>
-        <li>
-          <Link to="/contacto" className={`testigo ${location.pathname === '/contacto' ? 'active' : ''}`}>
-            <span className="luz"></span> 🛟 Airbag
-          </Link>
-        </li>
-        {user?.rol === 'admin' && (
-          <li>
-            <Link to="/admin" className={`testigo ${location.pathname === '/admin' ? 'active' : ''}`}>
-              <span className="luz"></span> ⚙️ Gestión
-            </Link>
-          </li>
-        )}
-        <li>
-          <Link to="/login" className={`testigo ${location.pathname === '/login' ? 'active' : ''}`}>
-            <span className="luz"></span> 🔑 {user ? user.nombre : 'Llave'}
-          </Link>
-        </li>
-        <li>
-          <Link to="/carrito" className={`testigo ${location.pathname === '/carrito' ? 'active' : ''}`}>
-            <span className="luz"></span> ⛽ Nafta <span id="cart-counter">{cartCount}</span>
-          </Link>
-        </li>
-        <li>
-          <button className="btn-luces" onClick={() => setDark(!dark)}>
-            {dark ? '🔆 Luces ON' : '🔦 Luces OFF'}
-          </button>
-        </li>
+        <li><Link to="/" className={`testigo ${location.pathname === '/' ? 'active' : ''}`}><span className="luz"></span> 🟠 Check Engine</Link></li>
+        <li><Link to="/nosotros" className={`testigo ${location.pathname === '/nosotros' ? 'active' : ''}`}><span className="luz"></span> 👥 Nosotros</Link></li>
+        <li><Link to="/contacto" className={`testigo ${location.pathname === '/contacto' ? 'active' : ''}`}><span className="luz"></span> 🛟 Airbag</Link></li>
+        {user?.rol === 'admin' && (<li><Link to="/admin" className={`testigo ${location.pathname === '/admin' ? 'active' : ''}`}><span className="luz"></span> ⚙️ Gestión</Link></li>)}
+        <li><Link to="/login" className={`testigo ${location.pathname === '/login' ? 'active' : ''}`}><span className="luz"></span> 🔑 {user ? user.nombre : 'Llave'}</Link></li>
+        <li><Link to="/carrito" className={`testigo ${location.pathname === '/carrito' ? 'active' : ''}`}><span className="luz"></span> ⛽ Nafta <span id="cart-counter">{cartCount}</span></Link></li>
+        <li><button className="btn-luces" onClick={() => setDark(!dark)}>{dark ? '🔆 Luces ON' : '🔦 Luces OFF'}</button></li>
       </ul>
     </nav>
   )
@@ -158,9 +116,7 @@ function Home() {
       <div className="filtros">
         <input className="input-busqueda" placeholder="Buscar repuesto... ej: Bomba de Agua" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
         <div className="categorias">
-          {categorias.map(cat => (
-            <button key={cat} onClick={() => setFiltro(cat)} className={filtro === cat ? 'active' : ''}>{cat}</button>
-          ))}
+          {categorias.map(cat => (<button key={cat} onClick={() => setFiltro(cat)} className={filtro === cat ? 'active' : ''}>{cat}</button>))}
         </div>
       </div>
       <div className="product-grid">
@@ -169,9 +125,7 @@ function Home() {
             <img src={p.imagen} alt={p.nombre} />
             <h3>{p.nombre}</h3>
             <p className="price">${p.precio.toLocaleString('es-AR')}</p>
-            <div className="comp-box">
-              Compatible: {p.compatibilidad[0]?.marca} {p.compatibilidad[0]?.modelo} - {p.compatibilidad[0]?.motivo}
-            </div>
+            <div className="comp-box">Compatible: {p.compatibilidad[0]?.marca} {p.compatibilidad[0]?.modelo} - {p.compatibilidad[0]?.motivo}</div>
             <p style={{ fontSize: '11px', color: '#888' }}>Stock: {p.stock} | {p.categoria}</p>
             <button onClick={() => addToCart(p)}>Agregar al carrito</button>
           </div>
@@ -187,7 +141,6 @@ function Carrito() {
   const [codigo, setCodigo] = useState('')
   const [cuponAplicado, setCuponAplicado] = useState(null)
   const [mensaje, setMensaje] = useState('')
-
   const aplicarCupon = () => {
     const cupones = getCuponesGuardados()
     const encontrado = cupones.find(c => c.codigo === codigo.trim().toUpperCase())
@@ -195,9 +148,7 @@ function Carrito() {
     setCuponAplicado(encontrado)
     setMensaje(`Cupón ${encontrado.codigo} aplicado: ${encontrado.descuento}% OFF`)
   }
-
   const totalFinal = cuponAplicado ? cartTotal - (cartTotal * cuponAplicado.descuento / 100) : cartTotal
-
   if (cart.length === 0) {
     return (
       <>
@@ -224,14 +175,14 @@ function Carrito() {
               </div>
             </div>
           ))}
-          <div style={{ display: 'flex', gap: '10px', marginTop: '15px', width: '100%' }}>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '15px', width: '100%', flexWrap: 'nowrap' }}>
             <input
               placeholder="Cupón Ej: DESCUENTO10"
               value={codigo}
               onChange={e => setCodigo(e.target.value)}
-              style={{ flex: 1, padding: '14px 12px', fontSize: '16px', border: '2px solid #111', borderRadius: '8px', background: '#fff', color: '#000', minWidth: 0, outline: 'none' }}
+              style={{ flex: '1 1 0%', width: 'auto', minWidth: 0, boxSizing: 'border-box', padding: '14px 12px', fontSize: '16px', border: '2px solid #111', borderRadius: '8px', background: '#fff', color: '#000', outline: 'none' }}
             />
-            <button onClick={aplicarCupon} style={{ padding: '14px 18px', fontSize: '15px', fontWeight: '700', whiteSpace: 'nowrap', cursor: 'pointer' }}>Aplicar Cupón</button>
+            <button onClick={aplicarCupon} style={{ flexShrink: 0, padding: '14px 14px', fontSize: '14px', fontWeight: '700', whiteSpace: 'nowrap', cursor: 'pointer', width: 'auto' }}>Aplicar Cupón</button>
           </div>
           {mensaje && <p style={{ marginTop: '8px', fontWeight: 'bold', color: cuponAplicado ? 'green' : 'red' }}>{mensaje}</p>}
           <p style={{ fontSize: '12px', color: '#666' }}>Cupones activos: DESCUENTO10 (10%) - AUTONEXUS20 (20%) - ENVIOGRATIS (5%)</p>
@@ -253,7 +204,6 @@ function Login() {
   const [esRegistro, setEsRegistro] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
-
   if (user) {
     return (
       <>
@@ -270,14 +220,12 @@ function Login() {
       </>
     )
   }
-
   const handleSubmit = () => {
     setError('')
     const res = esRegistro ? register(email, password) : login(email, password)
     if (res.ok) navigate('/')
     else setError(res.error)
   }
-
   return (
     <>
       <main>
@@ -288,9 +236,7 @@ function Login() {
           <input type="password" placeholder="Contraseña" value={password} onChange={e => setPassword(e.target.value)} />
           {error && <p style={{ color: 'red' }}>{error}</p>}
           <button onClick={handleSubmit}>{esRegistro ? 'Crear cuenta' : 'Ingresar'}</button>
-          <p style={{ marginTop: '10px', cursor: 'pointer', color: '#009ee3' }} onClick={() => setEsRegistro(!esRegistro)}>
-            {esRegistro ? '¿Ya tenés cuenta? Iniciar sesión' : '¿No tenés cuenta? Registrate'}
-          </p>
+          <p style={{ marginTop: '10px', cursor: 'pointer', color: '#009ee3' }} onClick={() => setEsRegistro(!esRegistro)}>{esRegistro ? '¿Ya tenés cuenta? Iniciar sesión' : '¿No tenés cuenta? Registrate'}</p>
         </div>
       </main>
       <Footer />
@@ -314,43 +260,34 @@ function Admin() {
   const [cupon, setCupon] = useState('')
   const [descuentoCupon, setDescuentoCupon] = useState('10')
   const [cupones, setCupones] = useState(getCuponesGuardados())
-
   const agregarProducto = () => {
     if (!nombre || !precio || Number(precio) <= 0) { alert('Nombre obligatorio y precio > 0'); return }
     const nuevo = { id: Date.now(), nombre, precio: Number(precio), stock: Number(stock) || 0, categoria, imagen: 'https://via.placeholder.com/300', compatibilidad: [{ marca: 'General', modelo: 'Todos', motivo: 'Repuesto' }] }
     setProductos([...productos, nuevo])
     setNombre(''); setPrecio(''); setStock('')
   }
-
-  const eliminarProducto = (id) => {
-    if (confirm('¿Eliminar este producto?')) setProductos(productos.filter(p => p.id !== id))
-  }
-
+  const eliminarProducto = (id) => { if (confirm('¿Eliminar este producto?')) setProductos(productos.filter(p => p.id !== id)) }
   const crearCupon = () => {
     if (!cupon) return
     const nuevo = { codigo: cupon.toUpperCase(), descuento: Number(descuentoCupon) || 10 }
     const lista = [...cupones, nuevo]
     setCupones(lista); guardarCupones(lista); setCupon(''); setDescuentoCupon('10')
   }
-
   const eliminarCupon = (codigo) => {
     const lista = cupones.filter(c => c.codigo !== codigo)
     setCupones(lista); guardarCupones(lista)
   }
-
   return (
     <>
       <main>
         <div className="auth-container" style={{ maxWidth: '800px' }}>
           <h2>⚙️ Gestión de Productos y Cupones</h2>
-
           <h3 style={{ marginTop: '20px' }}>Agregar Producto</h3>
           <input placeholder="Nombre del producto *" value={nombre} onChange={e => setNombre(e.target.value)} />
           <input placeholder="Precio *" type="number" value={precio} onChange={e => setPrecio(e.target.value)} />
           <input placeholder="Stock" type="number" value={stock} onChange={e => setStock(e.target.value)} />
           <input placeholder="Categoría" value={categoria} onChange={e => setCategoria(e.target.value)} />
           <button onClick={agregarProducto}>Agregar Producto</button>
-
           <h3 style={{ marginTop: '25px' }}>Lista de Productos ({productos.length})</h3>
           {productos.map(p => (
             <div key={p.id} className="cart-item">
@@ -361,7 +298,6 @@ function Admin() {
               </div>
             </div>
           ))}
-
           <h3 style={{ marginTop: '25px' }}>Cupones</h3>
           <div style={{ display: 'flex', gap: '8px' }}>
             <input placeholder="Nuevo cupón ej: OFERTA20" value={cupon} onChange={e => setCupon(e.target.value)} style={{ flex: 1 }} />
